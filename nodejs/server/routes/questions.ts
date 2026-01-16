@@ -1,29 +1,9 @@
 import express from 'express';
-import { getDb } from '../db/database.js';
+import { getQuestions } from '../controllers/questionController.js';
 
 const router = express.Router();
 
-router.get('/questions', async (req, res) => {
-    /** Fetch all exam questions */
-    try {
-        const db = await getDb();
-        const questionsCollection = db.collection('questions');
-
-        // Fetch all questions, excluding MongoDB's _id field
-        const questions = await questionsCollection.find({}).project({ _id: 0 }).toArray();
-
-        res.status(200).json({
-            success: true,
-            questions: questions
-        });
-    } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : String(error);
-        res.status(500).json({
-            success: false,
-            error: errorMessage
-        });
-    }
-});
+router.get('/questions', getQuestions);
 
 export default router;
 

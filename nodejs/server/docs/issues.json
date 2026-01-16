@@ -1,0 +1,34 @@
+{
+  "issue1": {
+    "problem": "Cursor generated MongoDB DAL code assuming an outdated MongoDB Node.js driver API, which caused runtime bugs.",
+    "rootCause": "The code was written against an older MongoDB driver contract (pre-v6) without verifying the actual installed driver version.",
+    "example": "Used `result.value` from `findOneAndUpdate`, but in the installed MongoDB driver version the returned object shape differs and the updated document should be read directly from the result.",
+    "impact": "Updates appeared to succeed but grading results were not persisted, leading to false negatives in tests.",
+    "resolution": "Debugged the issue using a runtime debugger, confirmed the driver mismatch, and corrected the code to match the installed MongoDB driver behavior.",
+    "prevention": "Added TypeScript to enforce correct API contracts and reduce the chance of silently relying on outdated library assumptions. Future code must align with the exact library versions in package.json."
+  },
+  "issue2": {
+    "problem": "HTTP tests intermittently failed with `Unexpected token '<'` JSON parse errors when calling the submissions status endpoint.",
+    "rootCause": "A custom Express middleware (logging / catch-all) intercepted requests but did not terminate the request-response cycle correctly, allowing the request to fall through to the default HTML response handler.",
+    "example": "The test attempted to `JSON.parse()` the response from `GET /submissions/:id/status`, but received an HTML document (`<!DOCTYPE ...>`) instead of JSON.",
+    "impact": "Route-level tests failed nondeterministically, masking correct controller behavior and making debugging difficult.",
+    "resolution": "Identified that the middleware was calling `next()` without ensuring a JSON response was sent, then fixed the middleware ordering and termination so matched routes always return JSON and unmatched routes do not leak HTML responses.",
+    "prevention": "Ensure all Express middleware either (1) fully handles the response or (2) explicitly delegates without side effects. Avoid catch-all middleware after API routes unless it returns a JSON 404. Route tests should assert `Content-Type: application/json` to detect this class of bug early."
+  },
+  "issue3": {
+    "problem": "A custom asyncHandler wrapper altered Express’s default error-handling contract, leading to requests not being terminated deterministically.",
+    "rootCause": "The asyncHandler caught asynchronous errors and sent HTTP responses directly instead of forwarding errors to Express via `next(error)`, bypassing the framework’s built-in error lifecycle.",
+    "example": "The wrapper responded with `res.status(500).json(...)` inside the catch block rather than calling `next(err)`, which prevented Express’s global error middleware from executing.",
+    "impact": "Some requests were partially handled and then fell through the middleware chain, allowing Express to return its default HTML responses instead of JSON and causing nondeterministic test failures.",
+    "resolution": "Refactored the asyncHandler to only catch errors and delegate them to Express using `next(error)`, and added a global JSON error handler and a final JSON 404 handler to guarantee request termination.",
+    "prevention": "Follow the canonical Express pattern where async wrappers never send responses themselves and all error handling is centralized in dedicated error middleware."
+  },
+  "issue4": {
+    "problem": "Submission grading was significantly slower than necessary because LLM calls were executed sequentially, causing total grading time to scale linearly with the number of questions.",
+    "rootCause": "An `await` inside a `for` loop serialized all Azure LLM requests. Although the function was async, the execution model allowed only one in-flight LLM call at a time, underutilizing the event loop for I/O-bound work.",
+    "example": "Each question was graded only after the previous LLM request resolved, leading to logs such as `Question 1 graded in 14s`, `Question 2 graded in 16s`, and `Total grading time: 56s` for multi-question submissions.",
+    "impact": "Long grading durations increased client polling time, stressed the API during repeated status checks, and made the system more fragile during debugging or restarts.",
+    "resolution": "Refactored the grading logic to use `Promise.all` with bounded concurrency via `p-limit`, allowing multiple LLM calls to run in parallel while capping in-flight requests to avoid rate limits.",
+    "prevention": "For I/O-bound external calls, avoid `await` inside loops; use controlled parallelism (e.g., `p-limit`) to balance latency and safety without introducing unnecessary infrastructure complexity."
+  }
+}

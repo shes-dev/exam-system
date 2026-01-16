@@ -11,12 +11,34 @@ const submission = {
   status: 'pending'
 };
 
+// Mock grading function for testing when Azure OpenAI credentials aren't available
+async function mockGradeSubmission(question, rubric, answer) {
+  // Simulate LLM processing delay
+  await new Promise(resolve => setTimeout(resolve, 100));
+  
+  // Return a mock grading response
+  return {
+    score: 85,
+    feedback: `Mock feedback for question: ${question.substring(0, 50)}...`
+  };
+}
+
 async function runTest() {
   console.log('Creating submission...');
   const { id } = await createSubmission(submission);
 
-  console.log('Running gradeSubmissionAsync with real LLM...');
-  await gradeSubmissionAsync(id);
+  // Check if Azure OpenAI credentials are available
+  const hasAzureConfig = process.env.AZURE_OPENAI_ENDPOINT && 
+                        (process.env.AZURE_OPENAI_API_KEY || process.env.AZURE_OPENAI_KEY) &&
+                        (process.env.AZURE_OPENAI_DEPLOYMENT_NAME || process.env.AZURE_OPENAI_DEPLOYMENT);
+
+  if (hasAzureConfig) {
+    console.log('Running gradeSubmissionAsync with real LLM...');
+    await gradeSubmissionAsync(id);
+  } else {
+    console.log('Azure OpenAI credentials not found. Using mock grading function...');
+    await gradeSubmissionAsync(id, mockGradeSubmission);
+  }
 
   const updated = await getSubmission(id);
 
