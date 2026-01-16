@@ -1,0 +1,10 @@
+{
+    "issue1": {
+    "problem": "Cursor generated MongoDB DAL code assuming an outdated MongoDB Node.js driver API, which caused runtime bugs.",
+    "rootCause": "The code was written against an older MongoDB driver contract (pre-v6) without verifying the actual installed driver version.",
+    "example": "Used `result.value` from `findOneAndUpdate`, but in the installed MongoDB driver version the returned object shape differs and the updated document should be read directly from the result.",
+    "impact": "Updates appeared to succeed but grading results were not persisted, leading to false negatives in tests.",
+    "resolution": "Debugged the issue using a runtime debugger, confirmed the driver mismatch, and corrected the code to match the installed MongoDB driver behavior.",
+    "prevention": "Added TypeScript to enforce correct API contracts and reduce the chance of silently relying on outdated library assumptions. Future code must align with the exact library versions in package.json."
+  }
+}

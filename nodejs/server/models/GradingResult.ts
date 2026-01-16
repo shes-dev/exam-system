@@ -3,13 +3,12 @@
  * Internal domain representation - no I/O, no DB, no HTTP
  */
 
-/**
- * @typedef {Object} GradingResult
- * @property {number} questionId - Question identifier
- * @property {number} score - Score achieved (0-100)
- * @property {number} maxScore - Maximum possible score (fixed at 100)
- * @property {string} feedback - Grading feedback
- */
+export interface GradingResult {
+  questionId: number;
+  score: number;
+  maxScore: number;
+  feedback: string;
+}
 
 /**
  * Create a GradingResult domain object
@@ -20,7 +19,7 @@
  * @param {string} data.feedback
  * @returns {GradingResult}
  */
-export function createGradingResult({ questionId, score, maxScore = 100, feedback }) {
+export function createGradingResult({ questionId, score, maxScore = 100, feedback }: { questionId: number; score: number; maxScore?: number; feedback: string }): GradingResult {
   return {
     questionId,
     score,

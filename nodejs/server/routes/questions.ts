@@ -17,9 +17,10 @@ router.get('/questions', async (req, res) => {
             questions: questions
         });
     } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
         res.status(500).json({
             success: false,
-            error: error.message
+            error: errorMessage
         });
     }
 });
