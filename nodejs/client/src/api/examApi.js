@@ -24,3 +24,13 @@ export const submitAnswers = async (studentId, answers) => {
         throw error
     }
 }
+
+export const getGradingStatus = async (submissionId) => {
+    try {
+        const response = await axios.get(`${API_BASE_URL}/submissions/${submissionId}/status`)
+        return response.data
+    } catch (error) {
+        console.error('Error fetching grading status:', error)
+        throw error
+    }
+}
