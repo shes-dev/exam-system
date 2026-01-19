@@ -63,11 +63,11 @@ function App() {
         <button onClick={() => handlePageChange('exam')} style={getButtonStyle('exam')}>
           Exam Page
         </button>
-        <button onClick={() => handlePageChange('test-grading')} style={getButtonStyle('test-grading')}>
-          Test API (getGradingStatus)
-        </button>
         <button onClick={() => handlePageChange('test-exam-submission')} style={getButtonStyle('test-exam-submission')}>
           Test Hook (useExamSubmission)
+        </button>
+        <button onClick={() => handlePageChange('test-grading')} style={getButtonStyle('test-grading')}>
+          Test API (getGradingStatus)
         </button>
         <button onClick={() => handlePageChange('test-grading-status')} style={getButtonStyle('test-grading-status')}>
           Test Hook (useGradingStatus)

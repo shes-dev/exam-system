@@ -22,7 +22,8 @@ export async function createSubmission(dto: SubmissionRequestDTO): Promise<Submi
   gradeSubmissionAsync(submission.id).catch(error => {
     console.error(`Failed to grade submission ${submission.id}:`, error);
   });
-
+  console.log('Submission created with id :', submission.id);
+  
   return {
     success: true,
     message: 'Answers submitted successfully',
